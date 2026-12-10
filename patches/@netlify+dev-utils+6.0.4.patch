@@ -1,0 +1,13 @@
+diff --git a/node_modules/@netlify/dev-utils/dist/main.js b/node_modules/@netlify/dev-utils/dist/main.js
+index 7d09c11..606f7f8 100644
+--- a/node_modules/@netlify/dev-utils/dist/main.js
++++ b/node_modules/@netlify/dev-utils/dist/main.js
+@@ -433,7 +433,7 @@ var HTTPServer = class {
+     const server = http.createServer(adapter);
+     this.nodeServer = server;
+     return new Promise((resolve2, reject) => {
+-      server.listen(port, () => {
++      server.listen(port, "127.0.0.1", () => {
+         const address = server.address();
+         if (!address || typeof address === "string") {
+           return reject(new Error("Server cannot be started on a pipe or Unix socket"));
