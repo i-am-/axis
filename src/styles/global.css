@@ -23,15 +23,6 @@
    ============================================================ */
 @import "tailwindcss";
 
-@theme {
-  --color-ink:    #15181A;
-  --color-gold:   #B8892B;
-  --color-teal:   #006B7F;
-  --color-maroon: #800000;
-  --font-display: "Literata", Georgia, serif;
-  --font-ui:      "Roboto Flex", system-ui, sans-serif;
-}
-
 /* Static instances (deck template's mkfonts.py), subset to Latin.
    Headings sit at 400 as in the deck; Bold is only for <strong>. */
 @font-face {
@@ -129,7 +120,10 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* Reserve the scrollbar gutter on every page: without it, pages shorter
+   than the viewport (thanks, 404) show no scrollbar and their whole layout
+   sits ~8px further right than long pages — the left margin jumps on nav. */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-gutter: stable; }
 
 body {
   margin: 0;

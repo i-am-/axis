@@ -114,12 +114,23 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <script>
-  import * as pdfjs from 'pdfjs-dist';
-  import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
   import SignaturePad from 'signature_pad';
-  import { signAgreement, sha256, trimmedPng } from '../lib/contract-sign';
 
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  // pdf.js (~0.5 MB) and the signing libs (pdf-lib + fontkit, ~1.2 MB) stay
+  // out of the initial bundle: pdf.js streams in behind the page's first
+  // paint, the signing libs only load when the visitor actually signs.
+  let pdfjs: typeof import('pdfjs-dist');
+  const loadPdfjs = async () => {
+    if (!pdfjs) {
+      const [lib, { default: workerUrl }] = await Promise.all([
+        import('pdfjs-dist'),
+        import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+      ]);
+      lib.GlobalWorkerOptions.workerSrc = workerUrl;
+      pdfjs = lib;
+    }
+    return pdfjs;
+  };
   const PDF_URL = '/contract/coaching-agreement.pdf';
   const FONT_URL = '/contract/Inter-Light.ttf';
   const INK = '#D4AF5A';   // the signature's gold
@@ -148,7 +159,7 @@ import Base from '../layouts/Base.astro';
     let drawing = 0;
     const render = async (bytes: Uint8Array) => {
       const ticket = ++drawing;
-      const task = pdfjs.getDocument({ data: bytes.slice() });
+      const task = (await loadPdfjs()).getDocument({ data: bytes.slice() });
       const doc = await task.promise;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssWidth = inner() * zoom;
@@ -247,6 +258,7 @@ import Base from '../layouts/Base.astro';
         const name = (form.elements.namedItem('full_name') as HTMLInputElement).value.trim();
         const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
         const when = new Date();
+        const { signAgreement, sha256, trimmedPng } = await import('../lib/contract-sign');
         const [hash, font, signature] = await Promise.all([
           sha256(original), fetch(FONT_URL).then((r) => r.arrayBuffer()), trimmedPng(canvas),
         ]);

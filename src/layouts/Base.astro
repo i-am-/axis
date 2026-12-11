@@ -25,7 +25,9 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const pageTitle = title === SITE ? title : `${title} · ${SITE}`;
+// SERP titles truncate around 60 characters — the long site name only
+// belongs on the home page; inner pages carry the short brand.
+const pageTitle = title === SITE ? title : `${title} · Igniting Coach`;
 
 /* OG image — avatar cropped to 1200x630 */
 const ogImage = await getImage({ src: avatar, width: 1200, height: 630, fit: 'cover', format: 'webp', quality: 80 });
